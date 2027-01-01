@@ -8,7 +8,7 @@
 @font-face{font-family:'Musical';src:url('https://static.ethan929.com/f/2a5cb6e3/Musical-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap;}
 @font-face{font-family:'Musical';src:url('https://static.ethan929.com/f/1941616f/Musical-Semibold.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap;}
 @font-face{font-family:'Musical';src:url('https://static.ethan929.com/f/64468a43/Musical-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap;}
-@font-face{font-family:'Icons';src:url('https://static.ethan929.com/f/e3adc677/Icons-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:block;font-feature-settings:"liga" 1;}
+@font-face{font-family:'Icons';src:url('https://static.ethan929.com/f/0b621414/Icons-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:block;font-feature-settings:"liga" 1;}
 
 /* --- 1. 共享设计令牌 ---
    只放两站数值完全一致、语义一致的变量。
@@ -632,6 +632,12 @@ footer a:hover {
 
 .theme-toggle-btn { view-transition-name: theme-toggle; }
 .lang-toggle-btn { view-transition-name: lang-toggle; }
+/* 主题切换（JS View Transition）时不要单独命名按钮：否则根快照会在按钮处挖出一个矩形空洞，
+   圆按钮四角会露出静态底色，形成难看的方框；页面导航切换仍保留上面的独立命名。 */
+:root.theme-vt .theme-toggle-btn,
+:root.theme-vt .lang-toggle-btn {
+    view-transition-name: none;
+}
 
 @media (prefers-reduced-motion: reduce) {
     ::view-transition-old(root),

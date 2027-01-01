@@ -2,6 +2,7 @@ const THEME_STORAGE_KEY = 'user-theme';
 const SHARED_THEME_COOKIE = 'ethan-user-theme';
 const SHARED_THEME_DOMAIN = 'ethan929.com';
 let themeSwitchVersion = 0;
+let themeVtDepth = 0;
 
 function canShareThemeCookie() {
     const hostname = window.location.hostname;
@@ -125,7 +126,8 @@ function initPointerHover() {
 }
 
 function toggleTheme() {
-    const newTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    const root = document.documentElement;
+    const newTheme = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const viewportScale = window.visualViewport?.scale ?? 1;
     const isPinchZoomed = Math.abs(viewportScale - 1) > 0.01;
@@ -133,9 +135,16 @@ function toggleTheme() {
         !prefersReducedMotion &&
         !isPinchZoomed &&
         document.visibilityState === 'visible') {
+        // 主题切换时把按钮并入页面根快照：独立命名会让根快照在圆形按钮处留下矩形空洞，
+        // 四角露出静态底色，切主题时看起来像按钮外多了一个方框。
+        root.classList.add('theme-vt');
+        themeVtDepth++;
         const transition = document.startViewTransition(() => applyTheme(newTheme));
         transition.finished.catch((error) => {
             if (error.name !== 'AbortError') console.error('Theme view transition failed:', error);
+        }).finally(() => {
+            themeVtDepth = Math.max(0, themeVtDepth - 1);
+            if (themeVtDepth === 0) root.classList.remove('theme-vt');
         });
     } else {
         applyTheme(newTheme);
