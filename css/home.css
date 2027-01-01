@@ -209,7 +209,9 @@ body {
 	font-stretch: 115%;
 	/* 降级：不支持渐变文字时保持纯蓝（旧浏览器） */
 	color: var(--primary-blue);
-	margin: 0 6px;
+	/* 间距不再用数字自己的左右 margin：分两行时数字在行首，左 margin 会留出多余空白。
+	   数字与尾字用 .days-counter-row 的 gap，行首与前一行的间距只在桌面单行用 margin-left。 */
+	margin: 0;
 	/* 渐变文字：与 hero 标题同款蓝→紫 135°，但端点用 0%→100%，
 	   窄数字也能完整走完蓝→紫过渡（hero 的 25%/75% 会在窄盒上只显示中间段） */
 	background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-purple) 100%);
@@ -248,6 +250,13 @@ body {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
+	gap: 6px;
+}
+/* 桌面单行：前文与数字之间保留 6px；移动端分两行时数字在行首，不加左外边距 */
+@media (min-width: 769px) {
+	.days-counter-line .days-counter-row {
+		margin-left: 6px;
+	}
 }
 /* 移动端：计数器分两行显示（第一行文字，第二行数字+尾字），行宽随内容收缩 */
 @media (max-width: 768px) {

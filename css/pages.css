@@ -53,3 +53,22 @@ html[lang="en-US"] .main-text {
     margin: 4px 0 0.3rem 0.75rem;
     color: var(--text-main);
 }
+
+/* info 页「字体版权」里的思源黑体 / 思源宋体 拉丁字形样例：
+   这两行英文只需要 ASCII + Latin-1，直接放本站小片，避免为它们去拉 MyStatic 的 tail01 大分片（571/793 KB）。 */
+@font-face {
+    font-family: 'Noto Sans SC Credits';
+    src: url('fonts/NotoSansSC-Credit.609aa564.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+20-7E, U+A0-FF;
+}
+@font-face {
+    font-family: 'Noto Serif SC Credits';
+    src: url('fonts/NotoSerifSC-Credit.a026e81a.woff2') format('woff2');
+    font-weight: 200 900;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+20-7E, U+A0-FF;
+}
