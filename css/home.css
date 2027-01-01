@@ -18,8 +18,7 @@ body {
 }
 
 .hero-section {
-	--hero-top: #455bc7;
-	--hero-glow: color-mix(in srgb, var(--hero-top) 78%, #bfd4ff 22%);
+	--hero-glow: color-mix(in srgb, #455bc7 54%, #bfd4ff 46%);
 	position: relative;
 	display: flex;
 	flex-direction: column;
@@ -33,14 +32,12 @@ body {
 }
 
 :root[data-theme='dark'] .hero-section {
-	--hero-top: #37439d;
-	--hero-glow: color-mix(in srgb, var(--hero-top) 54%, #8fb4ff 46%);
+	--hero-glow: color-mix(in srgb, #37439d 54%, #8fb4ff 46%);
 }
 
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme='light']) .hero-section {
-		--hero-top: #37439d;
-		--hero-glow: color-mix(in srgb, var(--hero-top) 54%, #8fb4ff 46%);
+		--hero-glow: color-mix(in srgb, #37439d 54%, #8fb4ff 46%);
 	}
 }
 

@@ -103,7 +103,7 @@ const I18N = {
 /* -------------------------------- 图标 -------------------------------- */
 const SHARED_ICONS = JSON.parse(fs.readFileSync(path.join(ROOT, 'vendor', 'site-icons.json'), 'utf8'));
 const ICONS = {
-  back: '<svg width="24" height="24" viewBox="0 0 48 48" fill="none"><path d="M31 36L19 24L31 12"/></svg>',
+  back: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg>',
   menu: SHARED_ICONS.menu,
   globe: SHARED_ICONS.globe,
   theme: SHARED_ICONS.sun,
@@ -653,6 +653,13 @@ const env = new nunjucks.Environment(new nunjucks.FileSystemLoader(SRC), {
 
 env.addGlobal('ICONS', ICONS);
 env.addGlobal('currentYear', new Date().getFullYear());
+// 中文页 hero 与 .alimama-shuhei 用到的本地标题字体（内容哈希文件名由 build-heading-font.py 生成）：
+// 给用到的页面做 preload，避免每次整页导航都先闪一下回退字体再 swap。
+const HEADING_FONT_CSS = path.join(ROOT, 'css', '_heading-font.generated.css');
+const HEADING_FONT = fs.existsSync(HEADING_FONT_CSS)
+  ? (fs.readFileSync(HEADING_FONT_CSS, 'utf8').match(/url\(['"]([^'"]+)['"]\)/) || [])[1] || ''
+  : '';
+env.addGlobal('headingFont', HEADING_FONT);
 // Shared font preload URL: {{ sharedFont('GoogleSansFlex') }}
 env.addGlobal('sharedFont', (key) => PRELOAD_FONTS[key] || '');
 // 公共字体的绝对 URL（Musical / Icons，来自 static.ethan929.com）

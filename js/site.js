@@ -273,6 +273,7 @@ function initAnnotationTooltips() {
     if (!document.querySelector(ANNOTATION_TRIGGER_SELECTOR)) return;
 
     let tooltip = null;
+    let tooltipBody = null;
 
     // 用到才创建：没有悬停能力的设备上，脚注页面可能一次都用不到这个节点
     function getTooltip() {
@@ -282,6 +283,10 @@ function initAnnotationTooltips() {
         tooltip.className = 'site-annotation-tooltip';
         tooltip.setAttribute('role', 'tooltip');
         tooltip.setAttribute('aria-hidden', 'true');
+        // 外层负责气泡边框、尖角和缩放动画；内层单独承担滚动，避免 overflow 裁掉尖角
+        tooltipBody = document.createElement('div');
+        tooltipBody.className = 'site-annotation-tooltip-body';
+        tooltip.appendChild(tooltipBody);
         document.body.appendChild(tooltip);
         tooltip.addEventListener('pointerenter', clearHideTimer);
         tooltip.addEventListener('pointerleave', scheduleHide);
@@ -297,13 +302,15 @@ function initAnnotationTooltips() {
     let shownAt = 0;
     let compressedWidth = -1;
 
-    // 折行位置变了就得重判行末；宽度没变就不重复扫
+    // 折行位置变了就得重判行末；宽度没变就不重复扫。
+    // 用 offsetWidth（布局宽度）而不是 getBoundingClientRect：气泡隐藏时带 scale(.96)，
+    // 缩放后的视觉宽度会偏小，不能拿来定位 / 判断折行。
     function refreshLineEnds() {
         if (!tooltip) return;
-        const width = tooltip.getBoundingClientRect().width;
+        const width = tooltip.offsetWidth;
         if (Math.abs(width - compressedWidth) < 0.5) return;
         compressTooltipLineEnds(tooltip);
-        compressedWidth = tooltip.getBoundingClientRect().width;
+        compressedWidth = tooltip.offsetWidth;
     }
 
     function recordPointer(event) {
@@ -336,22 +343,36 @@ function initAnnotationTooltips() {
     }
 
     function position(trigger) {
-        const tooltipRect = tooltip.getBoundingClientRect();
+        const width = tooltip.offsetWidth;
+        const height = tooltip.offsetHeight;
         const padding = 12;
-        const gap = 8;
+        const gap = 12;
         // 触发词折行时按「光标所在的那一行」定位，而不是整块居中
         const rect = hoveredLine(trigger);
+        const lineCenter = rect.left + rect.width / 2;
         const left = Math.max(
             padding,
-            Math.min(
-                rect.left + (rect.width - tooltipRect.width) / 2,
-                window.innerWidth - tooltipRect.width - padding,
-            ),
+            Math.min(lineCenter - width / 2, window.innerWidth - width - padding),
         );
-        let top = rect.top - tooltipRect.height - gap;
-        if (top < padding) top = Math.min(rect.bottom + gap, window.innerHeight - tooltipRect.height - padding);
+        // 与支持按钮气泡同一套规则：上方放不下、下方放得下（或下方空间更大）时翻到下方
+        const spaceAbove = rect.top - padding;
+        const spaceBelow = window.innerHeight - rect.bottom - padding;
+        const need = height + gap;
+        let below = false;
+        if (spaceAbove < need) {
+            if (spaceBelow >= need || spaceBelow > spaceAbove) below = true;
+        }
+        const rawTop = below ? rect.bottom + gap : rect.top - height - gap;
+        const top = Math.max(padding, Math.min(rawTop, window.innerHeight - height - padding));
+        // 尖角对准触发词所在那一行的中心；靠近气泡圆角时夹回内侧
+        const arrowX = Math.max(
+            14,
+            Math.min(lineCenter - left - tooltip.clientLeft, tooltip.clientWidth - 14),
+        );
         tooltip.style.left = `${left}px`;
-        tooltip.style.top = `${Math.max(padding, top)}px`;
+        tooltip.style.top = `${top}px`;
+        tooltip.style.setProperty('--site-annotation-arrow-x', `${arrowX}px`);
+        tooltip.classList.toggle('is-below', below);
     }
 
     function hoveredLine(trigger) {
@@ -379,9 +400,9 @@ function initAnnotationTooltips() {
 
         activeTrigger = trigger;
         if (content.content) {
-            tooltip.replaceChildren(...Array.from(content.content.childNodes));
+            tooltipBody.replaceChildren(...Array.from(content.content.childNodes));
         } else {
-            tooltip.textContent = content.text;
+            tooltipBody.textContent = content.text;
         }
         const descriptions = new Set((trigger.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean));
         descriptions.add(ANNOTATION_TOOLTIP_ID);
@@ -401,7 +422,7 @@ function initAnnotationTooltips() {
     function scheduleHide() {
         clearShowTimer();
         clearHideTimer();
-        hideTimer = window.setTimeout(() => hide(), 160);
+        hideTimer = window.setTimeout(() => hide(), 120);
     }
 
     document.addEventListener('pointerover', (event) => {
@@ -410,7 +431,11 @@ function initAnnotationTooltips() {
         const trigger = getAnnotationTrigger(event.target);
         if (!trigger || (event.relatedTarget && trigger.contains(event.relatedTarget))) return;
         if (!allowsTooltip(trigger, event.pointerType)) return;
-        if (activeTrigger === trigger) return;
+        // 从气泡移回触发词：取消待收起定时器，保持展开
+        if (activeTrigger === trigger) {
+            clearHideTimer();
+            return;
+        }
         clearShowTimer();
         // 悬停满 1 秒才展开，扫过不算
         showTimer = window.setTimeout(() => show(trigger), ANNOTATION_HOVER_DELAY);
@@ -499,13 +524,19 @@ function initAnnotationTooltips() {
         position(activeTrigger);
     }
 
-    // 手指/鼠标一滑就走：固定定位的浮窗留在原地只会碍事
-    document.addEventListener('scroll', () => {
+    // 滚动时：未展开的悬停倒计时直接取消；已展开的气泡跟着触发词重新定位（触发词滚出视口则收起）
+    let repositionFrame = 0;
+    function requestReposition() {
+        if (repositionFrame) return;
+        repositionFrame = window.requestAnimationFrame(() => {
+            repositionFrame = 0;
+            reposition();
+        });
+    }
+    document.addEventListener('scroll', (event) => {
         clearShowTimer();
-        if (!activeTrigger) return;
-        // 键盘聚焦带出来的滚动紧跟展开那一瞬间，别把刚展开的又收掉
-        if (Date.now() - shownAt < 250) return;
-        hide(true);
+        if (!activeTrigger || (tooltip && tooltip.contains(event.target))) return;
+        requestReposition();
     }, true);
     window.addEventListener('resize', reposition);
 

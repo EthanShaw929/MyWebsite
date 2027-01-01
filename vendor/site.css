@@ -121,13 +121,13 @@ icons {
 	font-weight: 700;
 	font-size: 1.1rem;
     stroke: var(--text-main);
-    stroke-width: 4;
+    stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
 	transition: color 0.2s ease, font-weight 0.2s ease, stroke 0.2s ease, stroke-width 0.2s ease;
 }
 
-.nav-brand:hover { color: var(--primary-blue); font-weight: 900; stroke: var(--primary-blue); stroke-width: 6; }
+.nav-brand:hover { color: var(--primary-blue); font-weight: 900; stroke: var(--primary-blue); stroke-width: 3; }
 
 .nav-avatar {
 	width: 32px;
@@ -152,7 +152,7 @@ icons {
 	align-items: center;
 	justify-content: center;
     stroke: var(--text-main);
-    stroke-width: 4;
+    stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
 	transition: color 500ms ease, font-weight 500ms ease, stroke 500ms ease, stroke-width 500ms ease;
@@ -160,10 +160,10 @@ icons {
 
 /* 触屏设备（无悬停能力）不启用按钮 hover，避免点击后样式残留/卡住 */
 @media (hover: hover) and (pointer: fine) {
-    .menu-toggle:hover { color: var(--primary-blue); stroke-width: 6; }
+    .menu-toggle:hover { color: var(--primary-blue); stroke-width: 3; }
 }
 
-.menu-toggle.active { color: var(--primary-blue); stroke-width: 6; }
+.menu-toggle.active { color: var(--primary-blue); stroke-width: 3; }
 
 .menu-toggle svg { width: 24px; height: 24px; stroke: currentColor; }
 
@@ -180,8 +180,9 @@ icons {
 .menu-toggle.active .menu-line--middle { transform: scaleX(0); }
 
 @supports (d: path("M0 0")) {
-    .menu-toggle.active .menu-line--top { d: path("M11.9497 11.9497L35.9497 35.9497"); }
-    .menu-toggle.active .menu-line--bottom { d: path("M11.9497 35.9497L35.9497 11.9497"); }
+    /* Lucide menu 的两条横线变形成 Lucide x 的两条对角线 */
+    .menu-toggle.active .menu-line--top { d: path("M6 6L18 18"); }
+    .menu-toggle.active .menu-line--bottom { d: path("M6 18L18 6"); }
 }
 
 @supports not (d: path("M0 0")) {
@@ -401,11 +402,8 @@ icons {
     box-sizing: border-box;
     width: max-content;
     max-width: min(28rem, calc(100vw - 24px));
-    max-height: min(50vh, 24rem);
-    overflow: auto;
-    padding: 0.65rem 0.85rem;
     border: 1px solid var(--item-border);
-    border-radius: 0.75rem;
+    border-radius: var(--card-radius);
     background: var(--card-bg);
     color: var(--text-main);
     box-shadow: var(--card-hover-shadow);
@@ -414,14 +412,65 @@ icons {
     line-height: 1.6;
     opacity: 0;
     visibility: hidden;
-    transform: translateY(4px);
-    transition: opacity 140ms ease, transform 140ms ease, visibility 140ms;
+    /* 与支持按钮气泡同一套：锚定在尖角处缩放淡入，不上下平移 */
+    transform: scale(0.96);
+    transform-origin: var(--site-annotation-arrow-x, 50%) 100%;
+    transition: opacity 200ms ease, transform 200ms ease, visibility 200ms;
+}
+
+.site-annotation-tooltip.is-below {
+    transform-origin: var(--site-annotation-arrow-x, 50%) 0%;
 }
 
 .site-annotation-tooltip.is-visible {
     opacity: 1;
     visibility: visible;
-    transform: translateY(0);
+    transform: scale(1);
+}
+
+/* 内层负责滚动，外层留给尖角 / 悬停桥（overflow 不裁切尖角） */
+.site-annotation-tooltip-body {
+    max-height: min(50vh, 24rem);
+    overflow: auto;
+    padding: 0.6rem 0.85rem;
+    border-radius: inherit;
+}
+
+/* 尖角：默认朝下，翻到触发词下方时朝上 */
+.site-annotation-tooltip::after {
+    content: "";
+    position: absolute;
+    left: var(--site-annotation-arrow-x, 50%);
+    bottom: -7px;
+    width: 12px;
+    height: 12px;
+    background: var(--card-bg);
+    border-right: 1px solid var(--item-border);
+    border-bottom: 1px solid var(--item-border);
+    transform: translateX(-50%) rotate(45deg);
+    pointer-events: none;
+}
+
+.site-annotation-tooltip.is-below::after {
+    top: -7px;
+    bottom: auto;
+    transform: translateX(-50%) rotate(225deg);
+}
+
+/* 透明悬停桥：气泡到触发词之间 12px 间隙也算气泡悬停区 */
+.site-annotation-tooltip::before {
+    content: "";
+    position: absolute;
+    left: var(--site-annotation-arrow-x, 50%);
+    bottom: -12px;
+    width: 44px;
+    height: 12px;
+    transform: translateX(-50%);
+}
+
+.site-annotation-tooltip.is-below::before {
+    top: -12px;
+    bottom: auto;
 }
 
 .site-annotation-tooltip p {
@@ -460,21 +509,23 @@ icons {
 }
 
 @supports (d: path("M0 0")) {
-    :root[data-theme='dark'] .theme-toggle-btn .sun-ray--nw { d: path("M9.85786 9.85786L9.85786 9.85786"); }
-    :root[data-theme='dark'] .theme-toggle-btn .sun-ray--w { d: path("M4 24L4 24"); }
-    :root[data-theme='dark'] .theme-toggle-btn .sun-ray--sw { d: path("M9.85786 38.14214L9.85786 38.14214"); }
-    :root[data-theme='dark'] .theme-toggle-btn .sun-ray--se { d: path("M38.14214 38.14214L38.14214 38.14214"); }
-    :root[data-theme='dark'] .theme-toggle-btn .sun-ray--e { d: path("M44 24L44 24"); }
-    :root[data-theme='dark'] .theme-toggle-btn .sun-ray--ne { d: path("M38.14214 9.85786L38.14214 9.85786"); }
-    :root[data-theme='dark'] .theme-toggle-btn .sun-ray--n { d: path("M24 4L24 4"); }
-    :root[data-theme='dark'] .theme-toggle-btn .sun-ray--s { d: path("M24 44L24 44"); }
+    /* 8 条光线向各自外端收成一点并淡出（与圆盘放大后外移后的光线端点对应） */
+    :root[data-theme='dark'] .theme-toggle-btn .sun-ray--nw { d: path("M4.505 4.505L4.505 4.505"); }
+    :root[data-theme='dark'] .theme-toggle-btn .sun-ray--w { d: path("M1.4 12L1.4 12"); }
+    :root[data-theme='dark'] .theme-toggle-btn .sun-ray--sw { d: path("M4.505 19.495L4.505 19.495"); }
+    :root[data-theme='dark'] .theme-toggle-btn .sun-ray--se { d: path("M19.495 19.495L19.495 19.495"); }
+    :root[data-theme='dark'] .theme-toggle-btn .sun-ray--e { d: path("M22.6 12L22.6 12"); }
+    :root[data-theme='dark'] .theme-toggle-btn .sun-ray--ne { d: path("M19.495 4.505L19.495 4.505"); }
+    :root[data-theme='dark'] .theme-toggle-btn .sun-ray--n { d: path("M12 1.4L12 1.4"); }
+    :root[data-theme='dark'] .theme-toggle-btn .sun-ray--s { d: path("M12 22.6L12 22.6"); }
 
+    /* 圆环扩成 Lucide moon 的外圆（r 4 → 9），缺口段卷成月牙内凹弧 */
     :root[data-theme='dark'] .theme-toggle-btn .sun-disc-ring {
-        d: path("M43.5891 19.9473C43.8585 21.256 44 22.6115 44 24C44 35.0457 35.0457 44 24 44C12.9543 44 4 35.0457 4 24C4 12.9543 12.9543 4 24 4C25.3885 4 26.744 4.14149 28.0527 4.41085");
+        d: path("M21 12 C21 14.881 19.621 17.588 17.29 19.281 C14.959 20.975 11.959 21.45 9.219 20.56 C6.479 19.669 4.331 17.521 3.44 14.781 C2.55 12.041 3.025 9.041 4.719 6.71 C6.412 4.379 9.119 3 12 3");
     }
 
     :root[data-theme='dark'] .theme-toggle-btn .sun-disc-notch {
-        d: path("M28.0527 4.41085C22.5828 5.83695 18.5455 10.8106 18.5455 16.7273C18.5455 23.7564 24.2436 29.4545 31.2727 29.4545C37.1894 29.4545 42.1631 25.4172 43.5891 19.9473");
+        d: path("M12 3 C10.392 4.608 9.764 6.951 10.353 9.147 C10.941 11.343 12.657 13.059 14.853 13.647 C17.049 14.236 19.392 13.608 21 12");
     }
 }
 

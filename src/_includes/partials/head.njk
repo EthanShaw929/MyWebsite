@@ -21,6 +21,10 @@
 	{% endif %}
 	<!-- Google Sans Flex 使用 swap 保证备用字体先显示；预加载可缩短切换到 GSF 的延迟。 -->
 	<link rel="preload" href="{{ sharedFont('GoogleSansFlex') }}" as="font" type="font/woff2" crossorigin>
+	<!-- 阿里妈妈数黑体（本地 6KB 标题字体子集）：中文页 hero h1 和 info 的字体名会用到，提前预加载 -->
+	{% if headingFont and (page.key === 'info' or (page.lang === 'zh' and not page.isHome and page.key !== 'notfound')) %}
+	<link rel="preload" href="{{ page.root }}css/{{ headingFont }}" as="font" type="font/woff2" crossorigin>
+	{% endif %}
 	<!-- 图标字体（ligature）用于卡片/导航内的图标，字体在 main.css 里才被发现；
 	     它 font-display:auto 等同 block，不 preload 会在慢网下让图标空白最多 3s。 -->
 	<link rel="preconnect" href="https://static.ethan929.com" crossorigin>
