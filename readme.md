@@ -60,8 +60,6 @@ npm run deploy  # （可选）手动上传 dist/（host.retiehe.com）
 > - 不要在首屏图上加多个 `srcset` 候选：Chromium 预加载扫描器会先按 1x 猜一张、再按实际 DPR 换一张，等于多下一份。
 > - 换母版后要按文件名里的尺寸重新导出对应派生版本（如 `charlie-1101w.avif`、`ZhouShenALPHA-333w.avif`）；`charlie-mask.webp` 是 `charlie.webp` 的 alpha 通道遮罩，也要同步更新。
 
-> **背景线稿**：图案素材与公共 mask 样式由 `../MyStatic` 管理，并随共享 CSS 在构建时内联成 data URI。两站使用同一组 SVG；图案采用文档滚动，不再运行滚动视差脚本。主题对应的图案颜色由共享 `--bg-doodle` 令牌控制。
-
 > **字体**：全部自托管，页面不再请求 Google Fonts / rsms.me 的字体 CSS 才能拿到字形。字体文件在 `css/fonts/`，`@font-face` 由 `tools/build-fonts.py` 生成到 `css/_fonts.generated.css`，构建时注入 `dist/css/main.css`（与主样式同一个请求，浏览器解析到就能开始下载，`font-display:block` 的标题字体还会被 `<head>` 预加载）。
 >
 > **中文页面大标题**：使用阿里妈妈数黑体 Bold；中文 `.page-hero h1` 和任意语言中带 `.alimama-shuhei` 的文本都会纳入同一子集。完整源字体保存在 `tools/fonts/`；每次 `npm run build` 都会检查所需字形，若有缺字则从源字体自动生成新的哈希 WOFF2 子集、更新 `css/_heading-font.generated.css` 并重建页面。部署构建也执行同一检查；无需手动更新子集。字体源文件的再分发许可已由项目维护者确认。

@@ -412,4 +412,7 @@ window.addEventListener('scroll', () => {
 			toggleMenu(false);
 		}
 	}
+	// 首屏滚动提示：只要一开始滑动就隐藏，回到顶部后再显示
+	const cue = document.querySelector('.hero-scroll-cue');
+	if (cue) cue.classList.toggle('is-hidden', window.scrollY > 0);
 });

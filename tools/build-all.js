@@ -78,7 +78,8 @@ function checkFonts(quiet = false, extraArgs = []) {
 /* 只有缺失字符全属于 Google Fonts 思源黑体覆盖范围时才允许放行；
    其余字符缺了就是真回退到系统字体，必须让构建失败。 */
 function canFallbackToCdn(report) {
-  return Boolean(report && report.remoteOnly);
+  // 思源黑体已经自托管（不再是 Google Fonts 兜底），任何缺字都必须重新生成，不能放行。
+  return false;
 }
 
 /* ---------------------------------- 主流程 ---------------------------------- */

@@ -135,8 +135,8 @@
 .tag-anecdote { background: rgba(244, 63, 94, 0.1); color: #f43f5e; }
 
 .milestone-card h3 {
-	margin: 0 0 10px 0;
-	font-size: 1.25rem;
+	margin: 0 0 6px 0;
+	font-size: 1.2rem;
 	line-height: 1.4;
 	color: var(--text-main); /* 使用主题变量 */
 	font-family: 'Google Sans Flex', 'Inter', 'Noto Sans SC', sans-serif;
@@ -145,7 +145,7 @@
 
 .milestone-card p {
 	color: var(--text-sub); /* 使用主题变量 */
-	font-size: 0.95rem;
+	font-size: 0.9rem;
 	line-height: 1.6;
 	text-align: justify;
 }

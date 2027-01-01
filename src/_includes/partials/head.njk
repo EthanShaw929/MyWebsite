@@ -13,7 +13,7 @@
 	{% if page.url %}<meta property="og:url" content="{{ page.url }}">{% endif %}
 	<meta property="og:locale" content="{{ page.htmlLang }}">
 	<link rel="icon" href="{{ page.root }}favicon.webp" type="image/webp">
-	<!-- Inter、Google Sans Flex 等字体由站点自托管；思源黑体通过 Google Fonts 加载。 -->
+	<!-- 全部字体（含中文思源黑体）都由站点自托管并按实际字符子集化，不再请求 Google Fonts。 -->
 	{% if page.preload %}
 	<!-- 首屏图在 <body> 里才会被发现，这里提前到 <head> 发起；只写单一候选，
 	     配上 imagesrcset 会让 Chromium 先按 1x 猜一张、再按实际 DPR 换一张 -->
@@ -25,13 +25,6 @@
 	     它 font-display:auto 等同 block，不 preload 会在慢网下让图标空白最多 3s。 -->
 	<link rel="preconnect" href="https://static.ethan929.com" crossorigin>
 	<link rel="preload" href="{{ staticFont('Icons-Regular.woff2') }}" as="font" type="font/woff2" crossorigin>
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<!-- 含中文的页面会在构建时保留此区块；无 CJK 文案的页面不会请求思源黑体。 -->
-	<!-- cjk-font:start -->
-	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@100..900&amp;display=swap" media="print" onload="this.media='all'">
-	<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@100..900&amp;display=swap"></noscript>
-	<!-- cjk-font:end -->
 	{% if page.preconnect %}{% for origin in page.preconnect %}
 	<link rel="preconnect" href="{{ origin }}">{% endfor %}
 	{% endif %}

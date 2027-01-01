@@ -40,15 +40,20 @@ CACHE = os.path.join('tools', '.font-cache')
 CSS_OUT = os.path.join('css', '_fonts.generated.css')
 
 # 固定 Google Sans Flex 不使用的 ROND 轴，并限制本站需要的变量轴范围。
-# Noto Sans SC 不在此脚本生成，由 Google Fonts 加载。
+# wght 下限必须是 100：首页 hero h1 明确用了 font-weight: 100，之前下限 400 会被静默钳成 400。
+# wdth 保持 25–151：main.css / home.css 里有 clamp(25%, …) 的宽度拟合，窄屏会用到 25%。
 AXIS_LIMITS = {
-    'Google Sans Flex': {'ROND': 0, 'opsz': (32, 144), 'wdth': (25, 151), 'wght': (400, 900)},
+    'Google Sans Flex': {'ROND': 0, 'opsz': (32, 144), 'wdth': (25, 151), 'wght': (100, 900)},
+    'Noto Sans SC': {'wght': (100, 900)},
 }
 
 # 独立生成正体与斜体文件，只有斜体文件将 ss01 合并到默认替换。
 ITALIC_SOURCES = {
     'Google Sans Flex': (-10, 'GoogleSansFlex-italic.woff2'),
 }
+
+# 这些族的 Google Fonts CSS 会多返回 italic 面（其余族只生成 normal）。
+GOOGLE_ITALIC_FAMILIES = {'JetBrains Mono', 'Source Serif 4'}
 
 # 必须保留全部 OpenType 特性：站点用到 tabular-nums（tnum）、ss01、
 # 中文半宽/比例标点（halt/palt）以及图标字体的 liga 连字。
@@ -83,7 +88,8 @@ def collect_chars():
         for _, body in re.findall(r'content:\s*([\'"])((?:\\.|(?!\1)[^\\])*)\1', css, flags=re.S):
             texts.append(body)
 
-    chars = set(' '.join(texts)) | {chr(c) for c in range(0x20, 0x7f)}
+    import html as _html
+    chars = set(_html.unescape(' '.join(texts))) | {chr(c) for c in range(0x20, 0x7f)}
     return chars
 
 
@@ -204,6 +210,15 @@ def supported_chars(src, chars):
     return {c for c in chars if ord(c) in cmap}
 
 
+def font_cmap_codes(path):
+    """子集文件实际带有的 Unicode 码位；@font-face 的 unicode-range 按它来写，
+    这样浏览器遇到字体不负责的字符（比如中文遇到 Inter）就不会白白下载这个 face。"""
+    f = TTFont(path, lazy=True)
+    cmap = f.getBestCmap() or {}
+    f.close()
+    return {cp for cp in cmap}
+
+
 def subset_face(src, chars, out, limits=None):
     chars = supported_chars(src, chars)
     if not chars:
@@ -306,8 +321,9 @@ def main():
         'Inter': ('rsms', 'https://rsms.me/inter/inter.css'),
         'Google Sans Flex': ('vfg', 'https://github.com/googlefonts/googlesans-flex/releases/download/v5.000/GoogleSansFlex-v5.000.zip'),
         'Encode Sans SC': ('g', 'https://fonts.googleapis.com/css2?family=Encode+Sans+SC:wght@100..900&display=swap'),
-        'Source Serif 4': ('g', 'https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,200..900&display=swap'),
-        'JetBrains Mono': ('g', 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100..800&display=swap'),
+        'Source Serif 4': ('g', 'https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,200..900;1,8..60,200..900&display=swap'),
+        'JetBrains Mono': ('g', 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap'),
+        'Noto Sans SC': ('ttf', 'https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf'),
         'Playfair Display': ('g', 'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400..900&text=Charlie%20Playfair%20Display&display=swap'),
         'Playfair Display SC': ('g', 'https://fonts.googleapis.com/css2?family=Playfair+Display+SC:wght@900&text=Zhou&display=swap'),
         'Noto Serif SC': ('g', 'https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200..900&text=%20%2FCHJKMNPSVYacdefghilnorstu%7C%E4%B8%AD%E4%B9%90%E4%BA%BA%E4%BD%93%E4%BD%9C%E5%88%B6%E5%91%A8%E5%94%B1%E5%9B%BD%E5%AE%8B%E5%AE%B6%E5%B9%B4%E6%80%9D%E6%89%8B%E6%AD%8C%E6%B7%B1%E6%BA%90%E7%94%B7%E9%9D%92%E9%9F%B3%EF%BD%9C&display=swap'),
@@ -331,8 +347,24 @@ def main():
                     print(f'  {name:32} 跳过（子集为空）'); continue
                 size = os.path.getsize(out)
                 total += size
-                css_rules.append((family, '100 900', style, name, None))
+                css_rules.append((family, '100 900', style, name, font_cmap_codes(out)))
                 print(f'  {name:32} {size/1024:7.1f} KB')
+            continue
+
+        if kind == 'ttf':
+            # 单文件变量 TTF（如思源黑体）：按站点字符集子集化，不再走 Google Fonts 的分片 CSS。
+            cache_name = 'NotoSansSC-VF.ttf' if family == 'Noto Sans SC' else os.path.basename(src)
+            srcfile = fetch(src, os.path.join(CACHE, cache_name))
+            name = f'{slug(family)}.woff2'
+            out = os.path.join(OUT_FONT_DIR, name)
+            if not subset_face(srcfile, chars, out, limits):
+                raise SystemExit(f'{name} 子集化失败')
+            size = os.path.getsize(out)
+            total += size
+            wght = (limits or {}).get('wght')
+            weight = f'{wght[0]} {wght[1]}' if wght else '400'
+            css_rules.append((family, weight, 'normal', name, font_cmap_codes(out)))
+            print(f'  {name:32} {size/1024:7.1f} KB')
             continue
 
         if kind == 'vfg':
@@ -353,7 +385,9 @@ def main():
                         print(f'  {name:32} 单层 a 已设为默认（仅斜体面）')
                 size = os.path.getsize(out)
                 total += size
-                css_rules.append((family, '400 900', style, name, None))
+                wght = (limits or {}).get('wght')
+                weight = f'{wght[0]} {wght[1]}' if wght else '400'
+                css_rules.append((family, weight, style, name, font_cmap_codes(out)))
                 print(f'  {name:32} {size/1024:7.1f} KB')
             continue
 
@@ -363,7 +397,7 @@ def main():
         for face in iter_faces(css):
             if not face['url']:
                 continue
-            if face['style'] == 'italic':      # 站点仅 Inter 需要斜体
+            if face['style'] == 'italic' and family not in GOOGLE_ITALIC_FAMILIES:
                 continue
             keep = (parse_range(face['range']) & codes) if face['range'] else codes
             if not keep:
@@ -388,8 +422,9 @@ def main():
             os.replace(tmp_out, out)
             size = os.path.getsize(out)
             total += size
-            css_rules.append((family, face['weight'], face['style'], name, keep))
-            print(f'  {name:32} {size/1024:7.1f} KB ({len(keep)} chars)')
+            actual = font_cmap_codes(out)
+            css_rules.append((family, face['weight'], face['style'], name, actual))
+            print(f'  {name:32} {size/1024:7.1f} KB ({len(actual)} chars)')
 
     # ---------- 文件名加内容哈希 ----------
     # 字体内容不变就不该重新下载。文件名带内容哈希后，_headers 才能对它用

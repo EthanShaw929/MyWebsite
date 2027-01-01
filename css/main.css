@@ -129,8 +129,7 @@ body {
 
 /* --- 内容区域布局 --- */
 .content-section {
-	/* 不涂底色：页面底色由 body 提供，这里再涂一层整幅不透明的会把 body::before 的
-	   背景装饰整个盖掉。留透明才能让图案从两侧留白和卡片空档里透出来。 */
+	/* 不涂底色：页面底色由 body 提供 */
 	padding: 60px 20px;
 	text-align: center;
 	position: relative;
@@ -456,35 +455,10 @@ footer {
 
 .page-hero .tagline {
     display: inline-block;
-    font-size: 0.95rem;
+    font-size: 1rem;
     color: var(--text-sub);
     margin-top: 6px;
     padding: 0 32px;
 }
 
-/* --- 9. 页面切换平滑过渡（View Transitions API） --- */
-/* 同源页面跳转时启用平滑过渡（Chrome/Edge 126+ 支持；
-    Firefox/Safari 不支持时优雅降级为普通跳转，不影响功能） */
-@view-transition {
-    navigation: auto;
-}
 
-/* 新页面：淡入 */
-::view-transition-new(root) {
-    animation: vt-in 0.5s ease both;
-}
-
-@keyframes vt-out {
-    to { opacity: 0; }
-}
-
-@keyframes vt-in {
-    from { opacity: 0; }
-}
-
-/* 尊重系统「减少动态效果」偏好：关闭页面切换过渡 */
-@media (prefers-reduced-motion: reduce) {
-    ::view-transition-new(root) {
-        animation: none;
-    }
-}

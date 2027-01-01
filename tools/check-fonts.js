@@ -376,7 +376,7 @@ function main() {
     const entry = {
       ch,
       codepoint: 'U+' + cp.toString(16).toUpperCase().padStart(4, '0'),
-      remote: isRemoteCJK(cp),
+      remote: false,
       sources: [...files].sort(),
     };
     if (isEmoji(cp)) emoji.push(entry);
@@ -395,7 +395,7 @@ function main() {
       missing,
       headingOnly,
       // 由 Google Fonts 思源黑体覆盖的缺字
-      remoteOnly: missing.length > 0 && remoteCount === missing.length,
+      remoteOnly: false,
       emoji,
     }, null, 2));
   } else {

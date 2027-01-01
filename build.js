@@ -406,7 +406,6 @@ const PAGES = {
     desc: { zh: 'Ethan Shaw 的个人主页——一名热爱音乐的中学生、B 站 up 主，也是一枚深爱周深的「生米」。这里有我的简介、成长里程碑、创作频道与音乐小工具。', en: 'The personal homepage of Ethan Shaw — a music-loving student, Bilibili creator, and a devoted fan of Zhou Shen (Charlie). Explore my story, milestones, channels, and music tools.' },
     css: ['home.css', 'milestone.css'],
     js: ['home.js'],
-    preload: 'ZhouShenALPHA-333w.avif',
     active: null,
   },
   channels: {
