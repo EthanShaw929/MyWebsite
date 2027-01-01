@@ -366,6 +366,25 @@ function main() {
   }
   const covered = new Set();
   for (const f of fonts) for (const c of f.codes) covered.add(c);
+  if (!headingOnly) {
+    // 共享全量分片（MyStatic fonts.manifest.json）的 unicode-range：西文全 script + 中文全字库。
+    const manifestPath = path.join(ROOT, 'vendor', 'fonts.manifest.json');
+    if (fs.existsSync(manifestPath)) {
+      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+      for (const face of manifest.faces || []) {
+        for (const part of String(face.unicodeRange || '').split(',')) {
+          const t = part.trim().replace(/^U\+/i, '');
+          if (!t) continue;
+          const [a, b] = t.split('-');
+          const start = parseInt(a, 16);
+          const end = b ? parseInt(b, 16) : start;
+          if (Number.isFinite(start) && Number.isFinite(end)) {
+            for (let cp = start; cp <= end; cp++) covered.add(cp);
+          }
+        }
+      }
+    }
+  }
 
   const missing = [];
   const emoji = [];

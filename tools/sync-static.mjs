@@ -18,6 +18,7 @@ const TARGET = join(ROOT, 'vendor', 'site.css');
 const SCRIPT_TARGET = join(ROOT, 'js', 'site.js');
 const THEME_INIT_TARGET = join(ROOT, 'vendor', 'theme-init.js');
 const ICONS_TARGET = join(ROOT, 'vendor', 'site-icons.json');
+const FONTS_MANIFEST_TARGET = join(ROOT, 'vendor', 'fonts.manifest.json');
 const check = process.argv.includes('--check');
 const sha = (buf) => createHash('sha256').update(buf).digest('hex').slice(0, 12);
 
@@ -27,7 +28,7 @@ if (!existsSync(manifestPath) && process.argv.includes('--if-available')) {
 	if (process.env.STATIC_DIR) {
 		throw new Error(`STATIC_DIR 未包含 dist/manifest.json：${STATIC_DIR}`);
 	}
-	const targets = [TARGET, SCRIPT_TARGET, THEME_INIT_TARGET, ICONS_TARGET, join(ROOT, 'vendor', 'static-fonts.json')];
+	const targets = [TARGET, SCRIPT_TARGET, THEME_INIT_TARGET, ICONS_TARGET, FONTS_MANIFEST_TARGET, join(ROOT, 'vendor', 'static-fonts.json')];
 	const missingTargets = targets.filter((target) => !existsSync(target));
 	if (missingTargets.length > 0) {
 		throw new Error(`MyStatic/dist 不存在，且缺少已提交的同步产物：${missingTargets.join(', ')}`);
@@ -44,6 +45,8 @@ const themeInitSource = join(dist, manifest.themeInitPath.replace(/^\/+/, ''));
 const themeInit = readFileSync(themeInitSource);
 const iconsSource = join(dist, manifest.iconsPath.replace(/^\/+/, ''));
 const icons = readFileSync(iconsSource);
+const fontsManifestSource = join(dist, (manifest.fontsManifestPath || '/fonts.manifest.json').replace(/^\/+/, ''));
+const fontsManifest = readFileSync(fontsManifestSource);
 
 if (sha(css) !== manifest.cssHash) {
 	throw new Error(`manifest 哈希不匹配：${manifest.cssHash} != ${sha(css)}`);
@@ -57,6 +60,9 @@ if (sha(themeInit) !== manifest.themeInitHash) {
 if (sha(icons) !== manifest.iconsHash) {
 	throw new Error(`图标 manifest 哈希不匹配：${manifest.iconsHash} != ${sha(icons)}`);
 }
+if (manifest.fontsManifestHash && sha(fontsManifest) !== manifest.fontsManifestHash) {
+	throw new Error(`字体 manifest 哈希不匹配：${manifest.fontsManifestHash} != ${sha(fontsManifest)}`);
+}
 
 if (check) {
 	let current = '';
@@ -68,6 +74,7 @@ if (check) {
 		currentScript = readFileSync(SCRIPT_TARGET);
 		currentThemeInit = readFileSync(THEME_INIT_TARGET);
 		currentIcons = readFileSync(ICONS_TARGET);
+		var currentFontsManifest = readFileSync(FONTS_MANIFEST_TARGET);
 	} catch {
 		console.error('缺少公共样式、脚本或图标，先运行 npm run sync:static');
 		process.exit(1);
@@ -88,6 +95,10 @@ if (check) {
 		console.error(`vendor/site-icons.json 已过期（${sha(currentIcons)} != ${manifest.iconsHash}），运行 npm run sync:static`);
 		process.exit(1);
 	}
+	if (manifest.fontsManifestHash && sha(currentFontsManifest) !== manifest.fontsManifestHash) {
+		console.error(`vendor/fonts.manifest.json 已过期（${sha(currentFontsManifest)} != ${manifest.fontsManifestHash}），运行 npm run sync:static`);
+		process.exit(1);
+	}
 	console.log(`公共样式、脚本、主题初始化代码与图标和 ethan-static v${manifest.version} 一致`);
 	process.exit(0);
 }
@@ -100,9 +111,10 @@ mkdirSync(dirname(THEME_INIT_TARGET), { recursive: true });
 writeFileSync(THEME_INIT_TARGET, themeInit);
 mkdirSync(dirname(ICONS_TARGET), { recursive: true });
 writeFileSync(ICONS_TARGET, icons);
+writeFileSync(FONTS_MANIFEST_TARGET, fontsManifest);
 
 // 共享字体的最终 URL（内容寻址），供 <link rel="preload"> 使用
 const fontMap = Object.fromEntries(manifest.fonts.map((f) => [f.file, f.url]));
 writeFileSync(join(ROOT, 'vendor', 'static-fonts.json'), `${JSON.stringify(fontMap, null, 2)}\n`);
 
-console.log(`synced ethan-static v${manifest.version} -> vendor/site.css, js/site.js, vendor/theme-init.js, vendor/site-icons.json`);
+console.log(`synced ethan-static v${manifest.version} -> vendor/site.css, js/site.js, vendor/theme-init.js, vendor/site-icons.json, vendor/fonts.manifest.json`);
