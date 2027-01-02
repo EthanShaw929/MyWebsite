@@ -103,7 +103,6 @@ const I18N = {
 /* -------------------------------- 图标 -------------------------------- */
 const SHARED_ICONS = JSON.parse(fs.readFileSync(path.join(ROOT, 'vendor', 'site-icons.json'), 'utf8'));
 const ICONS = {
-  back: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg>',
   menu: SHARED_ICONS.menu,
   globe: SHARED_ICONS.globe,
   theme: SHARED_ICONS.sun,

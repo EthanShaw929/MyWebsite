@@ -1,4 +1,4 @@
 	<!-- 语言切换按钮 -->
-	<a href="{{ langHref(page) }}" class="lang-toggle-btn" aria-label="{{ t('lang.aria', page.lang) }}">
+	<a href="{{ langHref(page) }}" class="lang-toggle-btn" aria-label="{{ t('lang.aria', page.lang) }}" onclick="if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; event.preventDefault(); location.replace(this.href);">
 		{{ ICONS.globe | safe }}
 	</a>

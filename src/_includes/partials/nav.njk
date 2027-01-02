@@ -2,14 +2,12 @@
 	<div class="nav-container">
 		{% if page.isHome %}
 			<a href="#" class="nav-brand">
-				<img src="../images/avatar-nav.webp" alt="Avatar" class="nav-avatar" width="32" height="32" decoding="async">
+		{% else %}
+			<a href="{{ rel('', page) }}" class="nav-brand">
+		{% endif %}
+				<img src="{{ page.root }}images/avatar-nav.webp" alt="Avatar" class="nav-avatar" width="32" height="32" decoding="async">
 				<span>Ethan</span>
 			</a>
-		{% else %}
-			<a href="{{ rel('', page) }}" class="nav-brand" onclick="if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; event.preventDefault(); history.back();">
-				{{ ICONS.back | safe }}
-			</a>
-		{% endif %}
 		<div class="nav-links desktop-only">
 			{% if page.isHome %}
 				<a href="#about" data-text="{{ t('nav.about', page.lang) }}">{{ t('nav.about', page.lang) }}</a>
