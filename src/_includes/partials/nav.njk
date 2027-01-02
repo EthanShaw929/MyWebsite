@@ -6,7 +6,7 @@
 				<span>Ethan</span>
 			</a>
 		{% else %}
-			<a href="{{ rel('', page) }}" class="nav-brand">
+			<a href="{{ rel('', page) }}" class="nav-brand" onclick="if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; event.preventDefault(); history.back();">
 				{{ ICONS.back | safe }}
 			</a>
 		{% endif %}
